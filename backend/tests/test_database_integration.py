@@ -1,6 +1,10 @@
+from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from app.database.session import engine
+from app.main import app
+
+client = TestClient(app)
 
 
 def test_initial_migration_created_expected_tables() -> None:
@@ -38,3 +42,11 @@ def test_tenant_row_security_policies_exist() -> None:
         )
         actual = {row[0] for row in rows}
     assert expected.issubset(actual)
+
+
+def test_readiness_reports_healthy_dependencies() -> None:
+    response = client.get("/api/v1/health/ready")
+
+    assert response.status_code == 200
+    assert response.json()["data"]["database"] == "CONNECTED"
+    assert response.json()["data"]["redis"] == "CONNECTED"
