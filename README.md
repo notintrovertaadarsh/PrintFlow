@@ -5,8 +5,8 @@ PrintFlow is an India-first, global-ready SaaS platform for QR-based document pr
 ## Repository layout
 
 - `apps/web` — Next.js application for customer, merchant, admin and kiosk experiences.
-- `apps/desktop-agent` — Windows desktop agent (introduced in a later Phase 0 milestone).
-- `backend` — FastAPI modular backend and asynchronous workers.
+- `apps/desktop-agent` — Windows desktop agent, introduced in a later Phase 0 milestone.
+- `backend` — FastAPI modular backend, SQLAlchemy models, Alembic migrations and asynchronous workers.
 - `packages` — Shared UI, API client, contracts and validation packages.
 - `infrastructure` — Local development and deployment resources.
 - `docs` — Architecture, API, database, security and operational documentation.
@@ -18,9 +18,15 @@ PrintFlow is an India-first, global-ready SaaS platform for QR-based document pr
 - .NET 10 SDK
 - Docker Desktop
 
-## Local development
+## Start infrastructure
 
-### Web application
+```bash
+docker compose up -d postgres redis
+```
+
+The local development database is exposed on port 5432 and Redis on port 6379. These default credentials are for local development only.
+
+## Web application
 
 ```bash
 corepack enable
@@ -28,16 +34,21 @@ pnpm install
 pnpm dev:web
 ```
 
-### Backend API
+## Backend API
 
 ```bash
 python -m venv backend/.venv
 # Activate the environment, then:
 python -m pip install -e "backend[dev]"
-uvicorn app.main:app --app-dir backend --reload
+# Copy .env.example to .env and adjust only local values.
+cd backend
+alembic upgrade head
+uvicorn app.main:app --reload
 ```
 
-The API liveness endpoint is available at `http://localhost:8000/api/v1/health/live`; OpenAPI is at `http://localhost:8000/api/v1/openapi.json`.
+- Liveness: `http://localhost:8000/api/v1/health/live`
+- Readiness: `http://localhost:8000/api/v1/health/ready`
+- OpenAPI: `http://localhost:8000/api/v1/openapi.json`
 
 ## Configuration
 
